@@ -16,6 +16,9 @@ Rechnet nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR).
 
 </div>
 
+> [!NOTE]
+> **Test- und Probephase:** Diese Version ist ein erster Test, um die App im Alltag auszuprobieren und zu verbessern. Später soll sie eventuell auch im App Store und bei Google Play erscheinen. Rückmeldungen, Fehler und Wünsche sind willkommen – einfach unter [Issues](../../issues) melden.
+
 ## Funktionen
 
 | | |
