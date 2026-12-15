@@ -1,5 +1,5 @@
 // Offline-Cache für den Holzrechner. Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'holzrechner-v2';
+const CACHE = 'holzrechner-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'jspdf.umd.min.js', 'jspdf.plugin.autotable.min.js'];
 
