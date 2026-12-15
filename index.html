@@ -158,7 +158,7 @@ table.kt td.hl{background:var(--y);color:var(--k);font-weight:800}
 <!-- Tabelle -->
 <section id="v-tab" class="view" hidden><div class="wrap pad">
   <h2>Kubiktabelle</h2>
-  <p class="hint">Festmeter für Rundholz nach Mittendurchmesser (Zeilen) und Länge (Spalten). Formel nach RVR: π/4 · d² · L.</p>
+  <p class="hint">Festmeter für Rundholz nach Mittendurchmesser (Zeilen) und Länge (Spalten), Längen bis 40 m. Nachschlagen geht für jede Länge, auch Zwischenwerte wie 23,7 m. Formel nach RVR: π/4 · d² · L.</p>
   <div class="card">
     <div class="g2">
       <div class="f"><label for="tL">Nachschlagen: Länge m</label><input id="tL" inputmode="decimal" placeholder="z. B. 4"></div>
@@ -303,11 +303,12 @@ function norm(d) {
   if (!hiebe.length) hiebe.push(neuHieb('Mein erster Hieb'));
   return {
     v: 1, hiebe, cur: hiebe.some(h => h.id === d.cur) ? d.cur : hiebe[0].id,
-    settings: Object.assign({ name: '', klPre: 'D', dz: 2, art: 'Fi', l: '', g: '', xListe: true, xZus: true, xPolter: true, xWert: true, xSign: false, tL1: 1, tL2: 20, tLs: 1, tD1: 8, tD2: 80, tDz: 2, lastBackup: 0 }, d.settings || {})
+    settings: Object.assign({ name: '', klPre: 'D', dz: 2, art: 'Fi', l: '', g: '', xListe: true, xZus: true, xPolter: true, xWert: true, xSign: false, tL1: 1, tL2: 30, tLs: 1, tD1: 8, tD2: 80, tDz: 2, lastBackup: 0 }, d.settings || {})
   };
 }
 let S;
 try { S = norm(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { S = norm(null); }
+if (!S.settings.tabV) { if (+S.settings.tL2 === 20) S.settings.tL2 = 30; S.settings.tabV = 2; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; toast('Speichern nicht möglich – privater Modus?'); } }
 const H = () => S.hiebe.find(h => h.id === S.cur) || S.hiebe[0];
 
