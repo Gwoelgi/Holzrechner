@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Holzrechner</title>
+<meta name="description" content="Festmeter, Raummeter und Kubiktabelle für Rundholz – Holzaufnahme mit PDF-Liste">
+<meta name="theme-color" content="#151515">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Holzrechner">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#151515,#f1f1ee);--mut:light-dark(#5f5f5a,#a5a5a0);--pan:light-dark(#f1f1ee,#1f1f1f);--line:light-dark(#dededa,#2f2f2f);--y:#f2c300;--k:#151515;--red:#c8231b;--ok:#0b7a2e;--wood:light-dark(#f3e6c8,#3a3020)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto}
+.pad{padding:14px 16px 24px}
+[hidden]{display:none!important}
+header.top{position:sticky;top:0;z-index:5;background:var(--k);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:4px solid var(--y)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header.top b{font-size:21px;letter-spacing:-.3px}
+header.top span{color:#c9c9c3;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.3px}
+h3{font-size:17px;margin:0 0 10px}
+.card{background:var(--pan);border-radius:16px;padding:14px;margin:0 0 14px}
+.f{display:grid;gap:5px;margin:0 0 10px}
+.f>label,.lab{font-size:14px;color:var(--mut);font-weight:600}
+input,select,textarea{font-size:16px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);width:100%;display:block}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--y);outline-offset:1px;border-color:var(--k)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{min-height:52px;border-radius:14px;border:0;font-weight:700;font-size:17px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go{background:var(--k);color:var(--y)}
+:root .go{background:light-dark(#151515,#f2c300);color:light-dark(#f2c300,#151515)}
+.ghost{background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.danger{background:none;border:1.5px solid var(--red);color:var(--red)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.acts .btn{flex:1}
+.vcol{flex-direction:column}
+.xl{width:100%;min-height:58px;font-size:18px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.chip{min-height:40px;padding:0 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-weight:650;font-size:15px;cursor:pointer}
+.chip.on{background:var(--k);color:var(--y);border-color:var(--k)}
+:root .chip.on{background:light-dark(#151515,#f2c300);color:light-dark(#f2c300,#151515);border-color:transparent}
+.res{background:var(--k);color:#fff;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:6px}
+.res small{display:block;color:#bdbdb6;font-size:12.5px}
+.res b{font-size:20px}
+.res .big{grid-column:1/-1}.res .big b{font-size:30px;color:var(--y)}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.warn{color:var(--red);font-size:14px;font-weight:600;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}
+.row .m{flex:1}
+.row .t{font-weight:650;display:block}
+.row .s{display:block;color:var(--mut);font-size:14px}
+.row .v{font-weight:750;text-align:right;white-space:nowrap}
+.nr{min-width:34px;height:34px;border-radius:10px;background:var(--wood);display:grid;place-items:center;font-weight:750;font-size:14px}
+.empty{color:var(--mut);padding:12px 0;margin:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.sum div{background:var(--k);color:#fff;border-radius:14px;padding:10px 12px}
+.sum small{display:block;color:#bdbdb6;font-size:12.5px}.sum b{font-size:19px}
+.sum div:first-child b{color:var(--y)}
+.seg{display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin:0 0 10px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-weight:650;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--k);color:var(--y)}
+:root .seg button.on{background:light-dark(#151515,#f2c300);color:light-dark(#f2c300,#151515)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid var(--line);cursor:pointer}
+.sw:last-child{border-bottom:0}
+.sw input{appearance:none;-webkit-appearance:none;width:51px;height:31px;min-height:0;border-radius:31px;background:light-dark(#d4d4cf,#3a3a3a);position:relative;flex:none;border:0;padding:0;margin:0;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(20px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:light-dark(#f7f7f5,#191919);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs button{background:none;border:0;color:var(--mut);font-size:11px;font-weight:650;min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px;cursor:pointer;position:relative}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--y);border-radius:0 0 3px 3px}
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;max-width:680px;margin:0 auto}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;background:var(--k);color:#fff;border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;max-width:520px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast button{background:none;border:0;color:var(--y);font-weight:750}
+.tblw{overflow:auto;max-height:calc(100vh - 330px);border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+table.kt{border-collapse:separate;border-spacing:0;font-size:14px}
+table.kt th,table.kt td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.kt thead th{position:sticky;top:0;background:var(--k);color:var(--y);z-index:2}
+table.kt tbody th{position:sticky;left:0;background:var(--pan);z-index:1;text-align:center}
+table.kt thead th:first-child{left:0;z-index:3}
+table.kt tr:nth-child(5n) td,table.kt tr:nth-child(5n) th{border-bottom:2px solid light-dark(#b5b5ae,#444)}
+table.kt td.hc{background:light-dark(#fff6cc,#3a3310)}
+table.kt td.hl{background:var(--y);color:var(--k);font-weight:800}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.hlist{display:grid;gap:10px}
+.hcard{background:var(--pan);border-radius:16px;padding:14px;border:2px solid transparent;cursor:pointer;text-align:left;width:100%}
+.hcard.on{border-color:var(--y)}
+.hcard b{font-size:17px;display:block}
+.hcard small{color:var(--mut)}
+.pill{display:inline-block;background:var(--k);color:var(--y);border-radius:8px;padding:1px 7px;font-size:12.5px;font-weight:700;margin-left:6px}
+.quick{position:sticky;top:64px;z-index:4;background:var(--bg);padding-top:6px}
+.tbl2{width:100%;border-collapse:collapse;font-size:14px}
+.tbl2 th,.tbl2 td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.tbl2 th:first-child,.tbl2 td:first-child{text-align:left}
+.tbl2 tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b>Holzrechner</b><span id="hName"></span></div></header>
+<main>
+<!-- Hiebe -->
+<section id="v-hiebe" class="view" hidden><div class="wrap pad">
+  <h2>Hiebe</h2>
+  <p class="hint">Ein Hieb ist eine Holzaufnahme – z. B. ein Waldstück, ein Polterplatz oder ein Käufer. Tippe einen Hieb an, um ihn zu öffnen.</p>
+  <div class="hlist" id="hList"></div>
+  <div class="acts"><button class="btn go xl" data-act="hNeu">+ Neuer Hieb</button></div>
+</div></section>
+
+<!-- Aufnahme -->
+<section id="v-auf" class="view" hidden><div class="wrap pad">
+  <div class="sum num" id="aSum"></div>
+  <div class="seg" id="aSeg"><button data-m="st" class="on">Stämme</button><button data-m="po">Polter / Ster</button></div>
+  <div id="aSt">
+    <div class="card">
+      <div class="chips" id="aArt"></div>
+      <div class="g3">
+        <div class="f"><label for="aL">Länge m</label><input id="aL" inputmode="decimal" placeholder="z. B. 5,0"></div>
+        <div class="f"><label for="aD1">Ø Mitte cm</label><input id="aD1" inputmode="numeric" placeholder="cm"></div>
+        <div class="f"><label for="aD2">2. Messung</label><input id="aD2" inputmode="numeric" placeholder="ab 20 cm"></div>
+      </div>
+      <div class="chips" id="aG"></div>
+      <div id="aPrev" class="hint num"></div>
+      <button class="btn go xl" data-act="addSt">+ Stamm aufnehmen</button>
+    </div>
+    <h3 id="aStH">Stämme</h3>
+    <div id="aStList"></div>
+  </div>
+  <div id="aPo" hidden>
+    <div class="card" id="poForm"></div>
+    <h3>Polter</h3>
+    <div id="aPoList"></div>
+  </div>
+</div></section>
+
+<!-- Rechner -->
+<section id="v-rech" class="view" hidden><div class="wrap pad">
+  <h2>Rechner</h2>
+  <div class="seg" id="rSeg"><button data-m="st" class="on">Stamm</button><button data-m="po">Polter</button><button data-m="ba">Stehend</button></div>
+  <div id="rSt" class="card"></div>
+  <div id="rPo" class="card" hidden></div>
+  <div id="rBa" class="card" hidden></div>
+</div></section>
+
+<!-- Tabelle -->
+<section id="v-tab" class="view" hidden><div class="wrap pad">
+  <h2>Kubiktabelle</h2>
+  <p class="hint">Festmeter für Rundholz nach Mittendurchmesser (Zeilen) und Länge (Spalten). Formel nach RVR: π/4 · d² · L.</p>
+  <div class="card">
+    <div class="g2">
+      <div class="f"><label for="tL">Nachschlagen: Länge m</label><input id="tL" inputmode="decimal" placeholder="z. B. 4"></div>
+      <div class="f"><label for="tD">Ø Mitte cm</label><input id="tD" inputmode="numeric" placeholder="z. B. 32"></div>
+    </div>
+    <div class="res num" id="tRes" hidden></div>
+    <details style="margin-top:10px"><summary class="lab" style="cursor:pointer">Tabellenbereich einstellen</summary>
+      <div class="g3" style="margin-top:10px">
+        <div class="f"><label for="tL1">Länge von</label><input id="tL1" inputmode="decimal"></div>
+        <div class="f"><label for="tL2">bis</label><input id="tL2" inputmode="decimal"></div>
+        <div class="f"><label for="tLs">Schritt</label><select id="tLs"><option value="0.5">0,5 m</option><option value="1">1 m</option><option value="0.1">0,1 m</option></select></div>
+        <div class="f"><label for="tD1">Ø von</label><input id="tD1" inputmode="numeric"></div>
+        <div class="f"><label for="tD2">bis</label><input id="tD2" inputmode="numeric"></div>
+        <div class="f"><label for="tDz">Stellen</label><select id="tDz"><option value="2">0,00</option><option value="3">0,000</option></select></div>
+      </div>
+    </details>
+  </div>
+  <div class="tblw" id="tWrap"></div>
+</div></section>
+
+<!-- Export / Mehr -->
+<section id="v-mehr" class="view" hidden><div class="wrap pad">
+  <h2>Export & Einstellungen</h2>
+  <div class="card">
+    <h3>Holzliste als PDF</h3>
+    <p class="hint" id="xInfo"></p>
+    <div style="background:var(--bg);border-radius:12px;padding:0 12px;margin-bottom:10px">
+      <label class="sw">Stammliste (jeder Stamm)<input type="checkbox" id="xListe"></label>
+      <label class="sw">Zusammenfassung nach Holzart & Stärkeklasse<input type="checkbox" id="xZus"></label>
+      <label class="sw">Polter / Raummeter<input type="checkbox" id="xPolter"></label>
+      <label class="sw">Preise & Wert<input type="checkbox" id="xWert"></label>
+      <label class="sw">Unterschriftsfelder<input type="checkbox" id="xSign"></label>
+    </div>
+    <div class="acts"><button class="btn go xl" data-act="pdf">PDF erstellen</button></div>
+    <div class="acts"><button class="btn ghost" data-act="csv">Als CSV (Excel)</button></div>
+  </div>
+  <div class="card">
+    <h3>Preise für diesen Hieb</h3>
+    <p class="hint">€ je Festmeter nach Holzart, Güte und Stärkeklasse. Die genaueste passende Zeile gilt. Leer = alle.</p>
+    <div id="prList"></div>
+    <div class="acts"><button class="btn ghost" data-act="prNeu">+ Preis hinzufügen</button></div>
+  </div>
+  <div class="card">
+    <h3>Einstellungen</h3>
+    <div class="f"><label for="sName">Name / Firma (für das PDF)</label><input id="sName" placeholder="optional"></div>
+    <div class="f"><label for="sKl">Stärkeklassen-Bezeichnung</label><select id="sKl"><option value="D">D1a, D2b … (RVR aktuell)</option><option value="L">L1a, L2b … (wie früher)</option><option value="">1a, 2b … (ohne Buchstabe)</option></select></div>
+    <div class="f"><label for="sDz">Festmeter je Stamm runden auf</label><select id="sDz"><option value="2">2 Stellen (0,00 – RVR)</option><option value="3">3 Stellen (0,000)</option></select></div>
+  </div>
+  <div class="card">
+    <h3>Datensicherung</h3>
+    <p class="hint">Alle Hiebe liegen nur auf diesem Gerät. Ab und zu ein Backup speichern, z. B. in iCloud Drive.</p>
+    <div class="acts"><button class="btn go" data-act="backup">Backup speichern</button><button class="btn ghost" data-act="restore">Backup laden</button></div>
+    <input type="file" id="xFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="hint">Rechenregeln nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR): Mittendurchmesser auf volle cm abgerundet, ab 20 cm zweimal über Kreuz gemessen, Rindenabzug nach RVR-Tabelle, Festmeter je Stamm gerundet. Stehende Bäume nach der erweiterten Formel von Denzin (Schätzung).</p>
+</div></section>
+</main>
+
+<nav class="tabs"><div class="wrap">
+  <button data-act="tab" data-t="hiebe"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>Hiebe</button>
+  <button data-act="tab" data-t="auf"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="3"/><path d="M9 6h11v12H9"/></svg>Aufnahme</button>
+  <button data-act="tab" data-t="rech"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg>Rechner</button>
+  <button data-act="tab" data-t="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16M15 4v16"/></svg>Tabelle</button>
+  <button data-act="tab" data-t="mehr"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>Export</button>
+</div></nav>
+<div id="sheetBg" hidden></div><div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+const fz = (v, d = 2) => (isFinite(v) ? v : 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = v => fz(v, 2) + ' €';
+const rnd = (v, d) => Math.round(v * 10 ** d + 1e-9) / 10 ** d;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const fdate = s => s ? s.split('-').reverse().join('.') : '';
+
+// ---------- Holzarten: Rindenabzug (RVR Anlage VII, doppelte Rindenstärke in cm nach Ø m. R.), Denzin (Kramer/Akça) ----------
+// rinde: [[bis Ø m.R., Abzug], …]; nh: Normalhöhe in m (BHD in dm), kor: Volumenkorrektur je m; fz: Formzahl Derbholz (Anhalt)
+const ARTEN = [
+  { k: 'Fi', n: 'Fichte', nadel: 1, rinde: [[26, 1], [50, 2], [1e9, 3]], nh: d => 19 + 2 * d, kor: 4, fz: 0.47 },
+  { k: 'Ta', n: 'Tanne', nadel: 1, rinde: [[22, 1], [38, 2], [55, 3], [1e9, 4]], nh: d => 21 + d, kor: 4, fz: 0.49 },
+  { k: 'Ki', n: 'Kiefer', nadel: 1, rinde: [[20, 1], [36, 2], [62, 3], [1e9, 4]], nh: () => 28, kor: 3, fz: 0.48 },
+  { k: 'Lä', n: 'Lärche', nadel: 1, rinde: [[20, 1], [31, 2], [42, 3], [53, 4], [1e9, 5]], nh: d => 17 + 3 * d, kor: 5, fz: 0.48 },
+  { k: 'Dgl', n: 'Douglasie', nadel: 1, rinde: [[20, 1], [37, 2], [53, 3], [70, 4], [1e9, 5]], nh: d => 19 + 2 * d, kor: 4, fz: 0.47, hinw: 'Denzin wie Fichte' },
+  { k: 'Bu', n: 'Buche', rinde: [[41, 1], [1e9, 2]], nh: () => 25, kor: 3, fz: 0.51 },
+  { k: 'Ei', n: 'Eiche', rinde: [[20, 1], [31, 2], [42, 3], [53, 4], [1e9, 5]], nh: () => 24, kor: 3, fz: 0.5 },
+  { k: 'Es', n: 'Esche', rinde: [[18, 1], [29, 2], [44, 3], [1e9, 4]], nh: () => 24, kor: 3, fz: 0.5, hinw: 'Denzin wie Eiche' },
+  { k: 'Bi', n: 'Birke', rinde: [[41, 1], [1e9, 2]], nh: () => 31, kor: 3, fz: 0.48, hinw: 'Rinde wie Buche (kein RVR-Wert)' },
+  { k: 'Er', n: 'Erle', rinde: [[41, 1], [1e9, 2]], nh: () => 27, kor: 3, fz: 0.48, hinw: 'Rinde wie Buche (kein RVR-Wert)' },
+  { k: 'sLh', n: 'sonst. Laubholz', rinde: [[41, 1], [1e9, 2]], nh: () => 25, kor: 3, fz: 0.5, hinw: 'Rinde und Denzin wie Buche' }
+];
+const ART = k => ARTEN.find(a => a.k === k) || ARTEN[0];
+const rindenAbzug = (k, dmR) => { for (const [bis, a] of ART(k).rinde) if (dmR <= bis) return a; return 0; };
+const KL = [[9, '0'], [14, '1a'], [19, '1b'], [24, '2a'], [29, '2b'], [34, '3a'], [39, '3b'], [49, '4'], [59, '5'], [69, '6'], [79, '7'], [1e9, '8']];
+const KLASSEN = KL.map(x => x[1]);
+const klasse = d => { for (const [bis, c] of KL) if (d <= bis) return c; return '8'; };
+const klName = c => (S.settings.klPre ?? 'D') + c;
+const GUETE = ['A', 'B', 'C', 'D'];
+// RVR Tabelle 6: 1 Rm = … Fm o.R. (Schichtholz 1/2/3 m)
+const RM_FAKTOR = { mR: { 1: 0.7, 2: 0.65, 3: 0.6 }, oR: { 1: 0.8, 2: 0.75, 3: 0.7 } };
+
+// ---------- Rechnen ----------
+// Stamm: d1/d2 in cm (gemessen mit oder ohne Rinde), L in m
+function stamm(st, mR) {
+  const d1 = num(st.d1), d2 = num(st.d2), L = num(st.l);
+  if (!(d1 > 0) || !(L > 0)) return null;
+  const dRoh = d2 > 0 ? (d1 + d2) / 2 : d1;
+  const dGem = Math.floor(dRoh + 1e-9);           // auf volle cm abrunden
+  const ab = mR ? rindenAbzug(st.art, dGem) : 0;
+  const d = Math.max(0, dGem - ab);
+  const dz = +S.settings.dz || 2;
+  const v = rnd(Math.PI / 4 * d * d * L / 1e4, dz);
+  return { dGem, ab, d, L, v, kl: klasse(d), zweite: d2 > 0, braucht2: dGem >= 20 && !(d2 > 0) };
+}
+function polter(p) {
+  const L = num(p.lang), T = num(p.tiefe), hs = String(p.hoehen || '').split(/[\s;/]+/).map(num).filter(x => x > 0);
+  if (!(L > 0) || !(T > 0) || !hs.length) return null;
+  const h = hs.reduce((a, b) => a + b, 0) / hs.length;
+  const rm = rnd(L * h * T, 2);
+  const std = RM_FAKTOR[p.rinde === 'oR' ? 'oR' : 'mR'][Math.round(T)];
+  const f = num(p.faktor) > 0 ? num(p.faktor) : (std || (p.rinde === 'oR' ? 0.75 : 0.65));
+  return { L, T, h, n: hs.length, rm, f, fm: rnd(rm * f, 2), std: !!std && !(num(p.faktor) > 0) };
+}
+function denzin(k, bhd, h) {
+  const a = ART(k), basis = bhd * bhd / 1000, nh = a.nh(bhd / 10);
+  if (!(h > 0)) return { v: basis, nh, basis, korr: 0 };
+  const korr = (h - nh) * a.kor / 100;
+  return { v: Math.max(0, basis * (1 + korr)), nh, basis, korr };
+}
+
+// ---------- Speicher ----------
+const KEY = 'holzrechner.v1';
+let storageOk = true;
+function neuHieb(name) { return { id: uid(), name: name || 'Hieb ' + fdate(today()), ort: '', datum: today(), kaeufer: '', notiz: '', mR: true, preise: [], staemme: [], polter: [] }; }
+function norm(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const hiebe = Array.isArray(d.hiebe) ? d.hiebe.map(h => Object.assign(neuHieb(), h, { staemme: Array.isArray(h.staemme) ? h.staemme : [], polter: Array.isArray(h.polter) ? h.polter : [], preise: Array.isArray(h.preise) ? h.preise : [] })) : [];
+  if (!hiebe.length) hiebe.push(neuHieb('Mein erster Hieb'));
+  return {
+    v: 1, hiebe, cur: hiebe.some(h => h.id === d.cur) ? d.cur : hiebe[0].id,
+    settings: Object.assign({ name: '', klPre: 'D', dz: 2, art: 'Fi', l: '', g: '', xListe: true, xZus: true, xPolter: true, xWert: true, xSign: false, tL1: 1, tL2: 20, tLs: 1, tD1: 8, tD2: 80, tDz: 2, lastBackup: 0 }, d.settings || {})
+  };
+}
+let S;
+try { S = norm(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { S = norm(null); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; toast('Speichern nicht möglich – privater Modus?'); } }
+const H = () => S.hiebe.find(h => h.id === S.cur) || S.hiebe[0];
+
+function auswertung(h) {
+  const st = h.staemme.map(s => Object.assign({ s }, stamm(s, h.mR) || { v: 0, d: 0, kl: '0', L: 0 }));
+  const po = h.polter.map(p => Object.assign({ p }, polter(p) || { rm: 0, fm: 0 }));
+  st.forEach(x => { x.preis = preisFuer(h, x.s.art, x.s.g, x.kl); x.wert = x.preis != null ? x.v * x.preis : null; });
+  po.forEach(x => { const pr = num(x.p.preis); x.wert = pr > 0 ? (x.p.preisEinheit === 'Fm' ? x.fm : x.rm) * pr : null; });
+  const fmSt = st.reduce((a, x) => a + x.v, 0), fmPo = po.reduce((a, x) => a + x.fm, 0), rm = po.reduce((a, x) => a + x.rm, 0);
+  const wert = st.concat(po).reduce((a, x) => a + (x.wert || 0), 0), mitWert = st.concat(po).some(x => x.wert != null);
+  return { st, po, fmSt, fmPo, rm, fm: fmSt + fmPo, wert, mitWert };
+}
+function preisFuer(h, art, g, kl) {
+  let best = null, bs = -1;
+  for (const p of h.preise) {
+    if (!(num(p.eur) >= 0) || p.eur === '') continue;
+    if (p.art && p.art !== art) continue; if (p.g && p.g !== g) continue; if (p.kl && p.kl !== kl) continue;
+    const sc = (p.art ? 4 : 0) + (p.kl ? 2 : 0) + (p.g ? 1 : 0);
+    if (sc > bs) { bs = sc; best = num(p.eur); }
+  }
+  return best;
+}
+
+// ---------- UI-Grundgerüst ----------
+let tab = 'auf';
+function show(t) {
+  tab = t; $$('.view').forEach(v => v.hidden = v.id !== 'v-' + t);
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#hName').textContent = t === 'tab' || t === 'rech' ? '' : H().name;
+  ({ hiebe: renderHiebe, auf: renderAuf, rech: renderRech, tab: renderTab, mehr: renderMehr })[t]();
+  scrollTo(0, 0);
+}
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet').hidden = $('#sheetBg').hidden = false; document.body.classList.add('lock'); }
+function closeSheet() { $('#sheet').hidden = $('#sheetBg').hidden = true; document.body.classList.remove('lock'); }
+$('#sheetBg').onclick = closeSheet;
+function ask(title, html, btns) {
+  openSheet(`<h3>${esc(title)}</h3><p>${html}</p><div class="acts vcol">${btns.map((b, i) => `<button class="btn ${b.cls || 'ghost'}" data-i="${i}">${b.label}</button>`).join('')}</div>`);
+  $$('#sheet [data-i]').forEach(el => el.onclick = () => { closeSheet(); const f = btns[+el.dataset.i].fn; f && f(); });
+}
+let tt;
+function toast(msg, btn, fn) {
+  const t = $('#toast'); t.innerHTML = ''; const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
+  t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, btn ? 6000 : 2400);
+}
+
+// ---------- Hiebe ----------
+function renderHiebe() {
+  $('#hList').innerHTML = S.hiebe.map(h => {
+    const a = auswertung(h);
+    return `<button class="hcard ${h.id === S.cur ? 'on' : ''}" data-act="hOpen" data-id="${h.id}"><b>${esc(h.name)}${h.id === S.cur ? '<span class="pill">offen</span>' : ''}</b>
+      <small class="num">${fdate(h.datum)}${h.ort ? ' · ' + esc(h.ort) : ''}${h.kaeufer ? ' · ' + esc(h.kaeufer) : ''}</small><br>
+      <small class="num">${h.staemme.length} Stämme · ${fz(a.fmSt)} Fm${h.polter.length ? ` · ${fz(a.rm)} Rm` : ''}${a.mitWert ? ' · ' + eur(a.wert) : ''}</small></button>`;
+  }).join('');
+}
+function hiebForm(h, neu) {
+  openSheet(`<h3>${neu ? 'Neuer Hieb' : 'Hieb bearbeiten'}</h3>
+    <div class="f"><label for="hfN">Name</label><input id="hfN" value="${esc(h.name)}" placeholder="z. B. Abt. 12 Fichte"></div>
+    <div class="g2"><div class="f"><label for="hfD">Datum</label><input id="hfD" type="date" value="${esc(h.datum)}"></div>
+    <div class="f"><label for="hfO">Waldort / Polterplatz</label><input id="hfO" value="${esc(h.ort)}"></div></div>
+    <div class="f"><label for="hfK">Käufer / Kunde</label><input id="hfK" value="${esc(h.kaeufer)}" placeholder="optional"></div>
+    <div class="f"><label>Durchmesser gemessen</label><div class="seg" id="hfR"><button data-v="1" class="${h.mR ? 'on' : ''}">mit Rinde (Abzug nach RVR)</button><button data-v="0" class="${h.mR ? '' : 'on'}">ohne Rinde</button></div></div>
+    <div class="f"><label for="hfZ">Notiz</label><textarea id="hfZ" rows="2">${esc(h.notiz)}</textarea></div>
+    <div class="acts vcol"><button class="btn go" id="hfOk">Speichern</button>
+    ${neu ? '' : '<button class="btn ghost" id="hfCp">Kopie anlegen</button><button class="btn danger" id="hfDel">Hieb löschen</button>'}</div>`);
+  let mR = h.mR;
+  $$('#hfR button').forEach(b => b.onclick = () => { mR = b.dataset.v === '1'; $$('#hfR button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#hfOk').onclick = () => {
+    Object.assign(h, { name: $('#hfN').value.trim() || h.name, datum: $('#hfD').value || h.datum, ort: $('#hfO').value.trim(), kaeufer: $('#hfK').value.trim(), notiz: $('#hfZ').value.trim(), mR });
+    if (neu) { S.hiebe.unshift(h); S.cur = h.id; }
+    save(); closeSheet(); show(neu ? 'auf' : tab);
+  };
+  if (!neu) {
+    $('#hfCp').onclick = () => { const c = JSON.parse(JSON.stringify(h)); c.id = uid(); c.name += ' (Kopie)'; S.hiebe.unshift(c); S.cur = c.id; save(); closeSheet(); show('hiebe'); toast('Kopie angelegt'); };
+    $('#hfDel').onclick = () => ask('Hieb löschen?', `„${esc(h.name)}“ mit ${h.staemme.length} Stämmen und ${h.polter.length} Poltern wird gelöscht.`, [{ label: 'Endgültig löschen', cls: 'danger', fn: () => { S.hiebe = S.hiebe.filter(x => x !== h); if (!S.hiebe.length) S.hiebe.push(neuHieb('Neuer Hieb')); if (S.cur === h.id) S.cur = S.hiebe[0].id; save(); show('hiebe'); } }, { label: 'Abbrechen' }]);
+  }
+}
+
+// ---------- Aufnahme ----------
+let modus = 'st', aArt = S.settings.art, aG = S.settings.g || '';
+function renderAuf() {
+  const h = H(), a = auswertung(h);
+  $('#hName').textContent = h.name;
+  $('#aSum').innerHTML = `<div><small>Festmeter gesamt</small><b>${fz(a.fm)}</b></div><div><small>Stämme</small><b>${h.staemme.length}</b></div><div><small>${a.mitWert ? 'Wert' : 'Raummeter'}</small><b>${a.mitWert ? eur(a.wert) : fz(a.rm)}</b></div>`;
+  $$('#aSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === modus));
+  $('#aSt').hidden = modus !== 'st'; $('#aPo').hidden = modus !== 'po';
+  $('#aArt').innerHTML = ARTEN.map(x => `<button class="chip ${x.k === aArt ? 'on' : ''}" data-art="${x.k}">${x.n}</button>`).join('');
+  $('#aG').innerHTML = `<span class="lab" style="align-self:center">Güte</span>` + ['', ...GUETE].map(g => `<button class="chip ${g === aG ? 'on' : ''}" data-g="${g}">${g || '–'}</button>`).join('');
+  if (!$('#aL').value && S.settings.l) $('#aL').value = S.settings.l;
+  vorschau();
+  $('#aStH').textContent = `Stämme (${h.staemme.length})` + (h.mR ? ' · gemessen mit Rinde' : ' · gemessen ohne Rinde');
+  $('#aStList').innerHTML = a.st.length ? a.st.slice().reverse().map(x => {
+    const s = x.s, nr = h.staemme.indexOf(s) + 1;
+    return `<button class="row" data-act="stEdit" data-id="${s.id}"><span class="nr num">${nr}</span><span class="m"><span class="t num">${esc(ART(s.art).n)} · ${fz(x.L, 1)} m · Ø ${x.d} cm ${s.g ? '· ' + s.g : ''}</span>
+      <span class="s num">${klName(x.kl)}${h.mR ? ` · gemessen ${x.dGem} cm − ${x.ab} Rinde` : ''}${x.braucht2 ? ' · <b style="color:var(--red)">2. Messung fehlt</b>' : ''}${x.preis != null ? ` · ${fz(x.preis)} €/Fm` : ''}</span></span>
+      <span class="v num">${fz(x.v, +S.settings.dz || 2)} Fm</span></button>`;
+  }).join('') : '<p class="empty">Noch keine Stämme. Länge und Durchmesser eintippen und „+ Stamm aufnehmen“.</p>';
+  renderPoForm(); renderPoList(a);
+}
+function vorschau() {
+  const h = H(), r = stamm({ art: aArt, l: $('#aL').value, d1: $('#aD1').value, d2: $('#aD2').value }, h.mR);
+  $('#aPrev').innerHTML = r ? `→ <b>${fz(r.v, +S.settings.dz || 2)} Fm</b> · Ø o. R. ${r.d} cm · ${klName(r.kl)}${h.mR ? ` (${r.dGem} − ${r.ab} cm Rinde)` : ''}${r.braucht2 ? '<br><span class="warn">Ab 20 cm über Kreuz messen: 2. Messung eintragen (RVR).</span>' : ''}` : '';
+}
+['aL', 'aD1', 'aD2'].forEach(id => $('#' + id).addEventListener('input', vorschau));
+$('#aD2').addEventListener('keydown', e => { if (e.key === 'Enter') addStamm(); });
+$('#aD1').addEventListener('keydown', e => { if (e.key === 'Enter') { const d = num($('#aD1').value); d >= 20 ? $('#aD2').focus() : addStamm(); } });
+function addStamm() {
+  const h = H(), s = { id: uid(), art: aArt, l: $('#aL').value.trim(), d1: $('#aD1').value.trim(), d2: $('#aD2').value.trim(), g: aG };
+  const r = stamm(s, h.mR);
+  if (!r) { toast('Länge und Durchmesser eintragen'); (num(s.l) > 0 ? $('#aD1') : $('#aL')).focus(); return; }
+  if (r.L > 40 || r.dGem > 200) { toast('Bitte Werte prüfen (Länge in m, Ø in cm)'); return; }
+  h.staemme.push(s); S.settings.art = aArt; S.settings.l = s.l; S.settings.g = aG; save();
+  $('#aD1').value = ''; $('#aD2').value = '';
+  renderAuf(); $('#aD1').focus();
+  toast(`Stamm ${h.staemme.length}: ${fz(r.v, +S.settings.dz || 2)} Fm`, 'Rückgängig', () => { h.staemme = h.staemme.filter(x => x !== s); save(); renderAuf(); });
+}
+function stEdit(id) {
+  const h = H(), s = h.staemme.find(x => x.id === id); if (!s) return;
+  const nr = h.staemme.indexOf(s) + 1;
+  openSheet(`<h3>Stamm ${nr}</h3>
+    <div class="f"><label for="seA">Holzart</label><select id="seA">${ARTEN.map(a => `<option value="${a.k}" ${a.k === s.art ? 'selected' : ''}>${a.n}</option>`).join('')}</select></div>
+    <div class="g3"><div class="f"><label for="seL">Länge m</label><input id="seL" inputmode="decimal" value="${esc(s.l)}"></div>
+    <div class="f"><label for="se1">Ø cm</label><input id="se1" inputmode="numeric" value="${esc(s.d1)}"></div>
+    <div class="f"><label for="se2">2. Messung</label><input id="se2" inputmode="numeric" value="${esc(s.d2)}"></div></div>
+    <div class="f"><label for="seG">Güte</label><select id="seG">${['', ...GUETE].map(g => `<option value="${g}" ${g === (s.g || '') ? 'selected' : ''}>${g || '–'}</option>`).join('')}</select></div>
+    <div class="f"><label for="seN">Notiz</label><input id="seN" value="${esc(s.note || '')}" placeholder="z. B. Rotfäule, Nummernplakette"></div>
+    <div class="acts vcol"><button class="btn go" id="seOk">Speichern</button><button class="btn danger" id="seDel">Stamm löschen</button></div>`);
+  $('#seOk').onclick = () => {
+    const n = { art: $('#seA').value, l: $('#seL').value.trim(), d1: $('#se1').value.trim(), d2: $('#se2').value.trim(), g: $('#seG').value, note: $('#seN').value.trim() };
+    if (!stamm(n, h.mR)) return toast('Länge und Durchmesser eintragen');
+    Object.assign(s, n); save(); closeSheet(); renderAuf();
+  };
+  $('#seDel').onclick = () => { const i = h.staemme.indexOf(s); h.staemme.splice(i, 1); save(); closeSheet(); renderAuf(); toast(`Stamm ${nr} gelöscht`, 'Rückgängig', () => { h.staemme.splice(i, 0, s); save(); renderAuf(); }); };
+}
+
+// Polter
+let po = { art: S.settings.art, lang: '', hoehen: '', tiefe: '1', rinde: 'mR', faktor: '', preis: '', preisEinheit: 'Rm' };
+function poFelder(p, pre) {
+  return `<div class="f"><label for="${pre}A">Holzart</label><select id="${pre}A">${ARTEN.map(a => `<option value="${a.k}" ${a.k === p.art ? 'selected' : ''}>${a.n}</option>`).join('')}</select></div>
+    <div class="g2"><div class="f"><label for="${pre}L">Polterlänge m</label><input id="${pre}L" inputmode="decimal" value="${esc(p.lang)}" placeholder="z. B. 6,5"></div>
+    <div class="f"><label for="${pre}T">Scheitlänge / Tiefe m</label><select id="${pre}T">${['1', '2', '3', '0.5', '0.33', '0.25', '4', '5'].map(v => `<option value="${v}" ${String(p.tiefe) === v ? 'selected' : ''}>${v.replace('.', ',')} m</option>`).join('')}</select></div></div>
+    <div class="f"><label for="${pre}H">Höhen m (mehrere mit Leerzeichen, alle 1–2 m messen)</label><input id="${pre}H" inputmode="decimal" value="${esc(p.hoehen)}" placeholder="z. B. 1,2 1,35 1,3 1,25"></div>
+    <div class="seg" id="${pre}R"><button data-v="mR" class="${p.rinde !== 'oR' ? 'on' : ''}">mit Rinde</button><button data-v="oR" class="${p.rinde === 'oR' ? 'on' : ''}">ohne Rinde</button></div>
+    <div class="g2"><div class="f"><label for="${pre}F">Umrechnungsfaktor Rm → Fm</label><input id="${pre}F" inputmode="decimal" value="${esc(p.faktor)}" placeholder="RVR-Wert"></div>
+    <div class="f"><label for="${pre}P">Preis (optional)</label><div style="display:flex;gap:6px"><input id="${pre}P" inputmode="decimal" value="${esc(p.preis)}" placeholder="€"><select id="${pre}E" style="width:84px;padding:10px 6px"><option ${p.preisEinheit !== 'Fm' ? 'selected' : ''}>Rm</option><option ${p.preisEinheit === 'Fm' ? 'selected' : ''}>Fm</option></select></div></div></div>`;
+}
+function poLesen(p, pre) {
+  Object.assign(p, { art: $('#' + pre + 'A').value, lang: $('#' + pre + 'L').value.trim(), tiefe: $('#' + pre + 'T').value, hoehen: $('#' + pre + 'H').value.trim(), faktor: $('#' + pre + 'F').value.trim(), preis: $('#' + pre + 'P').value.trim(), preisEinheit: $('#' + pre + 'E').value });
+}
+function poErg(r) {
+  return r ? `<div class="res num"><div class="big"><small>Festmeter o. R.</small><b>${fz(r.fm)} Fm</b></div><div><small>Raummeter</small><b>${fz(r.rm)} Rm</b></div><div><small>Ø Höhe (${r.n} Messungen)</small><b>${fz(r.h)} m</b></div>
+    <div style="grid-column:1/-1"><small>${fz(r.L)} m × ${fz(r.h)} m × ${fz(r.T)} m · Faktor ${fz(r.f)}${r.std ? ' (RVR)' : ' (eigener)'}</small></div></div>` : '';
+}
+function poBind(p, pre, onChange) {
+  ['A', 'L', 'T', 'H', 'F', 'P', 'E'].forEach(x => { const el = $('#' + pre + x); el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { poLesen(p, pre); onChange(); }); });
+  $$('#' + pre + 'R button').forEach(b => b.onclick = () => { p.rinde = b.dataset.v; $$('#' + pre + 'R button').forEach(x => x.classList.toggle('on', x === b)); onChange(); });
+}
+function renderPoForm() {
+  $('#poForm').innerHTML = poFelder(po, 'pf') + '<div id="pfRes"></div><div class="acts"><button class="btn go xl" data-act="addPo">+ Polter aufnehmen</button></div>';
+  const upd = () => { $('#pfRes').innerHTML = poErg(polter(po)); };
+  poBind(po, 'pf', upd); upd();
+}
+function renderPoList(a) {
+  const h = H();
+  $('#aPoList').innerHTML = a.po.length ? a.po.map((x, i) => `<button class="row" data-act="poEdit" data-id="${x.p.id}"><span class="nr num">P${i + 1}</span><span class="m"><span class="t num">${esc(ART(x.p.art).n)} · ${fz(x.rm)} Rm · ${String(x.p.tiefe).replace('.', ',')} m ${x.p.rinde === 'oR' ? 'o. R.' : 'm. R.'}</span>
+    <span class="s num">${fz(x.L)} × ${fz(x.h)} m · Faktor ${fz(x.f)}${x.wert != null ? ' · ' + eur(x.wert) : ''}</span></span><span class="v num">${fz(x.fm)} Fm</span></button>`).join('') : '<p class="empty">Noch keine Polter.</p>';
+}
+function addPolter() {
+  const r = polter(po); if (!r) return toast('Länge, Tiefe und mindestens eine Höhe eintragen');
+  H().polter.push(Object.assign({ id: uid() }, po)); save();
+  po = Object.assign({}, po, { lang: '', hoehen: '' }); renderAuf(); toast(`Polter: ${fz(r.rm)} Rm = ${fz(r.fm)} Fm`);
+}
+function poEdit(id) {
+  const h = H(), p = h.polter.find(x => x.id === id); if (!p) return;
+  const tmp = Object.assign({}, p);
+  openSheet(`<h3>Polter bearbeiten</h3>${poFelder(tmp, 'pe')}<div id="peRes"></div><div class="acts vcol"><button class="btn go" id="peOk">Speichern</button><button class="btn danger" id="peDel">Polter löschen</button></div>`);
+  const upd = () => { $('#peRes').innerHTML = poErg(polter(tmp)); }; poBind(tmp, 'pe', upd); upd();
+  $('#peOk').onclick = () => { if (!polter(tmp)) return toast('Werte unvollständig'); Object.assign(p, tmp); save(); closeSheet(); renderAuf(); };
+  $('#peDel').onclick = () => { h.polter = h.polter.filter(x => x !== p); save(); closeSheet(); renderAuf(); };
+}
+
+// ---------- Rechner ----------
+let rModus = 'st', rs = { art: 'Fi', l: '', d1: '', d2: '', mR: true, umf: false }, rp = { art: 'Bu', lang: '', hoehen: '', tiefe: '1', rinde: 'mR', faktor: '', preis: '', preisEinheit: 'Rm' }, rb = { art: 'Fi', bhd: '', h: '', umf: false };
+function renderRech() {
+  $$('#rSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === rModus));
+  $('#rSt').hidden = rModus !== 'st'; $('#rPo').hidden = rModus !== 'po'; $('#rBa').hidden = rModus !== 'ba';
+  // Stamm
+  $('#rSt').innerHTML = `<h3>Stamm liegend – Festmeter</h3>
+    <div class="f"><label for="rsA">Holzart</label><select id="rsA">${ARTEN.map(a => `<option value="${a.k}" ${a.k === rs.art ? 'selected' : ''}>${a.n}</option>`).join('')}</select></div>
+    <div class="seg" id="rsR"><button data-v="1" class="${rs.mR ? 'on' : ''}">gemessen mit Rinde</button><button data-v="0" class="${rs.mR ? '' : 'on'}">ohne Rinde</button></div>
+    <label class="sw" style="border:0;min-height:40px">Umfang statt Durchmesser (Maßband)<input type="checkbox" id="rsU" ${rs.umf ? 'checked' : ''}></label>
+    <div class="g3"><div class="f"><label for="rsL">Länge m</label><input id="rsL" inputmode="decimal" value="${esc(rs.l)}"></div>
+    <div class="f"><label for="rs1">${rs.umf ? 'Umfang cm' : 'Ø Mitte cm'}</label><input id="rs1" inputmode="decimal" value="${esc(rs.d1)}"></div>
+    <div class="f"><label for="rs2">${rs.umf ? '–' : '2. Messung'}</label><input id="rs2" inputmode="numeric" value="${esc(rs.d2)}" ${rs.umf ? 'disabled' : ''}></div></div>
+    <div id="rsRes"></div>
+    <div class="acts"><button class="btn ghost" data-act="rsAdd">In Aufnahme übernehmen</button></div>`;
+  const uSt = () => {
+    rs.art = $('#rsA').value; rs.l = $('#rsL').value; rs.d1 = $('#rs1').value; rs.d2 = $('#rs2').value;
+    const d1 = rs.umf ? (num(rs.d1) / Math.PI) : num(rs.d1);
+    const r = stamm({ art: rs.art, l: rs.l, d1: isFinite(d1) ? d1 : '', d2: rs.umf ? '' : rs.d2 }, rs.mR);
+    $('#rsRes').innerHTML = r ? `<div class="res num"><div class="big"><small>Festmeter ohne Rinde</small><b>${fz(r.v, +S.settings.dz || 2)} Fm</b></div>
+      <div><small>Ø ohne Rinde</small><b>${r.d} cm</b></div><div><small>Stärkeklasse</small><b>${klName(r.kl)}</b></div>
+      ${rs.mR ? `<div><small>Ø gemessen</small><b>${r.dGem} cm</b></div><div><small>Rindenabzug (RVR)</small><b>${r.ab} cm</b></div>` : ''}
+      <div style="grid-column:1/-1"><small>π/4 × ${r.d}² × ${fz(r.L)} m ÷ 10 000${rs.umf ? ` · Ø aus Umfang ${fz(num(rs.d1), 0)} ÷ π` : ''}</small></div></div>${r.braucht2 ? '<p class="hint">Tipp: Ab 20 cm über Kreuz messen und die 2. Messung eintragen (RVR).</p>' : ''}` : '<p class="hint">Länge und Durchmesser eintragen.</p>';
+  };
+  ['rsA', 'rsL', 'rs1', 'rs2'].forEach(id => $('#' + id).addEventListener(id === 'rsA' ? 'change' : 'input', uSt));
+  $$('#rsR button').forEach(b => b.onclick = () => { rs.mR = b.dataset.v === '1'; renderRech(); });
+  $('#rsU').onchange = e => { rs.umf = e.target.checked; rs.d1 = ''; rs.d2 = ''; renderRech(); };
+  uSt();
+  // Polter
+  $('#rPo').innerHTML = '<h3>Polter / Ster – Raummeter & Festmeter</h3>' + poFelder(rp, 'rp') + '<div id="rpRes"></div><p class="hint">Umrechnung Rm → Fm nach RVR (Tabelle 6): mit Rinde 0,70 / 0,65 / 0,60, ohne Rinde 0,80 / 0,75 / 0,70 für 1 / 2 / 3 m Länge. Das sind Mittelwerte – ein eigener Faktor kann eingetragen werden.</p><div class="acts"><button class="btn ghost" data-act="rpAdd">In Aufnahme übernehmen</button></div>';
+  const uPo = () => { $('#rpRes').innerHTML = poErg(polter(rp)) || '<p class="hint">Länge, Tiefe und Höhen eintragen.</p>'; };
+  poBind(rp, 'rp', uPo); uPo();
+  // Baum stehend
+  $('#rBa').innerHTML = `<h3>Stehender Baum – Schätzung</h3>
+    <div class="f"><label for="rbA">Holzart</label><select id="rbA">${ARTEN.map(a => `<option value="${a.k}" ${a.k === rb.art ? 'selected' : ''}>${a.n}</option>`).join('')}</select></div>
+    <label class="sw" style="border:0;min-height:40px">Umfang statt BHD (Maßband)<input type="checkbox" id="rbU" ${rb.umf ? 'checked' : ''}></label>
+    <div class="g2"><div class="f"><label for="rbD">${rb.umf ? 'Umfang in 1,3 m cm' : 'BHD (1,3 m) cm'}</label><input id="rbD" inputmode="decimal" value="${esc(rb.bhd)}"></div>
+    <div class="f"><label for="rbH">Baumhöhe m</label><input id="rbH" inputmode="decimal" value="${esc(rb.h)}" placeholder="optional"></div></div>
+    <div id="rbRes"></div>
+    <p class="hint">Erweiterte Formel nach Denzin: Vfm = BHD² ÷ 1000, je Meter Abweichung von der Normalhöhe ± Korrektur (Kramer/Akça). Ergebnis in Vorratsfestmetern mit Rinde (Derbholz ab 7 cm). Faustzahl: geerntet bleiben davon etwa 80 % als Erntefestmeter ohne Rinde.</p>`;
+  const uBa = () => {
+    rb.art = $('#rbA').value; rb.bhd = $('#rbD').value; rb.h = $('#rbH').value;
+    let d = num(rb.bhd); if (rb.umf) d = d / Math.PI;
+    const h = num(rb.h), a = ART(rb.art);
+    if (!(d > 0)) { $('#rbRes').innerHTML = '<p class="hint">BHD eintragen, Höhe für ein genaueres Ergebnis.</p>'; return; }
+    const r = denzin(rb.art, d, h), vf = h > 0 ? Math.PI / 4 * (d / 100) ** 2 * h * a.fz : null;
+    $('#rbRes').innerHTML = `<div class="res num"><div class="big"><small>Vorratsfestmeter mit Rinde (Denzin)</small><b>${fz(r.v)} Vfm</b></div>
+      <div><small>≈ Erntefestmeter o. R.</small><b>${fz(r.v * 0.8)} Efm</b></div><div><small>BHD</small><b>${fz(d, 1)} cm</b></div>
+      <div><small>Normalhöhe ${a.n}</small><b>${fz(r.nh, 1)} m</b></div><div><small>Höhenkorrektur</small><b>${h > 0 ? (r.korr >= 0 ? '+' : '') + fz(r.korr * 100, 0) + ' %' : '–'}</b></div>
+      ${vf != null ? `<div style="grid-column:1/-1"><small>Zum Vergleich mit Formzahl ${fz(a.fz)}: π/4 × BHD² × h × f = ${fz(vf)} Vfm</small></div>` : ''}
+      ${a.hinw ? `<div style="grid-column:1/-1"><small>${esc(a.hinw)}</small></div>` : ''}</div>`;
+  };
+  ['rbA', 'rbD', 'rbH'].forEach(id => $('#' + id).addEventListener(id === 'rbA' ? 'change' : 'input', uBa));
+  $('#rbU').onchange = e => { rb.umf = e.target.checked; rb.bhd = ''; renderRech(); };
+  uBa();
+}
+
+// ---------- Kubiktabelle ----------
+function tabParams() {
+  const st = S.settings;
+  return { l1: Math.max(0.1, num(st.tL1) || 1), l2: Math.min(40, num(st.tL2) || 20), ls: num(st.tLs) || 1, d1: Math.max(1, Math.round(num(st.tD1) || 8)), d2: Math.min(150, Math.round(num(st.tD2) || 80)), dz: +st.tDz || 2 };
+}
+function renderTab() {
+  const st = S.settings, p = tabParams();
+  $('#tL1').value = String(p.l1).replace('.', ','); $('#tL2').value = String(p.l2).replace('.', ','); $('#tLs').value = String(p.ls); $('#tD1').value = p.d1; $('#tD2').value = p.d2; $('#tDz').value = String(p.dz);
+  const Ls = []; for (let L = p.l1; L <= p.l2 + 1e-9 && Ls.length < 120; L = rnd(L + p.ls, 2)) Ls.push(rnd(L, 2));
+  const lf = Math.round(p.ls * 10) % 10 ? 1 : 0;
+  let html = '<table class="kt num"><thead><tr><th>Ø cm</th>' + Ls.map(L => `<th>${fz(L, lf)} m</th>`).join('') + '</tr></thead><tbody>';
+  for (let d = p.d1; d <= p.d2; d++) {
+    html += `<tr data-d="${d}"><th>${d}</th>` + Ls.map(L => `<td data-l="${L}">${fz(Math.PI / 4 * d * d * L / 1e4, p.dz)}</td>`).join('') + '</tr>';
+  }
+  $('#tWrap').innerHTML = html + '</tbody></table>';
+  nachschlagen(false);
+}
+function nachschlagen(scroll) {
+  const L = num($('#tL').value), d = Math.floor(num($('#tD').value));
+  $$('#tWrap td.hl, #tWrap td.hc').forEach(td => td.classList.remove('hl', 'hc'));
+  if (!(L > 0) || !(d > 0)) { $('#tRes').hidden = true; return; }
+  const v = Math.PI / 4 * d * d * L / 1e4, g = Math.PI / 4 * d * d / 1e4;
+  $('#tRes').hidden = false;
+  $('#tRes').innerHTML = `<div class="big"><small>${fz(L, L % 1 ? 1 : 0)} m × Ø ${d} cm</small><b>${fz(v, 3)} Fm</b></div><div><small>Kreisfläche</small><b>${fz(g, 4)} m²</b></div><div><small>Stärkeklasse</small><b>${klName(klasse(d))}</b></div>`;
+  const row = $(`#tWrap tr[data-d="${d}"]`);
+  if (row) {
+    row.querySelectorAll('td').forEach(td => td.classList.add('hc'));
+    const cell = [...row.querySelectorAll('td')].find(td => Math.abs(+td.dataset.l - L) < 1e-6);
+    if (cell) cell.classList.add('hl');
+    if (scroll) { const w = $('#tWrap'), c = cell || row.querySelector('th'); w.scrollTop = row.offsetTop - 60; if (cell) w.scrollLeft = cell.offsetLeft - 90; }
+  }
+}
+['tL', 'tD'].forEach(id => $('#' + id).addEventListener('input', () => nachschlagen(true)));
+['tL1', 'tL2', 'tLs', 'tD1', 'tD2', 'tDz'].forEach(id => $('#' + id).addEventListener('change', () => { S.settings[id] = $('#' + id).value.replace(',', '.'); save(); renderTab(); }));
+
+// ---------- Export / Einstellungen ----------
+const xSw = ['xListe', 'xZus', 'xPolter', 'xWert', 'xSign'];
+function renderMehr() {
+  const h = H(), a = auswertung(h), st = S.settings;
+  $('#xInfo').innerHTML = `<b>${esc(h.name)}</b> · ${h.staemme.length} Stämme · ${fz(a.fmSt)} Fm${h.polter.length ? ` · ${h.polter.length} Polter (${fz(a.rm)} Rm)` : ''}${a.mitWert ? ' · ' + eur(a.wert) : ''}`;
+  xSw.forEach(k => $('#' + k).checked = !!st[k]);
+  $('#sName').value = st.name; $('#sKl').value = st.klPre ?? 'D'; $('#sDz').value = String(st.dz);
+  renderPreise();
+}
+xSw.forEach(k => $('#' + k).addEventListener('change', e => { S.settings[k] = e.target.checked; save(); }));
+$('#sName').addEventListener('input', e => { S.settings.name = e.target.value.trim(); save(); });
+$('#sKl').addEventListener('change', e => { S.settings.klPre = e.target.value; save(); });
+$('#sDz').addEventListener('change', e => { S.settings.dz = +e.target.value; save(); renderMehr(); });
+function renderPreise() {
+  const h = H();
+  $('#prList').innerHTML = h.preise.length ? h.preise.map((p, i) => `<div class="g3" style="grid-template-columns:1.3fr .8fr .9fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center" data-i="${i}">
+    <select data-k="art"><option value="">alle Arten</option>${ARTEN.map(a => `<option value="${a.k}" ${p.art === a.k ? 'selected' : ''}>${a.n}</option>`).join('')}</select>
+    <select data-k="g"><option value="">Güte</option>${GUETE.map(g => `<option ${p.g === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+    <select data-k="kl"><option value="">Klasse</option>${KLASSEN.map(c => `<option value="${c}" ${p.kl === c ? 'selected' : ''}>${klName(c)}</option>`).join('')}</select>
+    <input data-k="eur" inputmode="decimal" placeholder="€/Fm" value="${esc(p.eur)}">
+    <button class="chip" data-del="${i}" aria-label="Preis löschen">✕</button></div>`).join('') : '<p class="empty">Noch keine Preise. Ohne Preise wird kein Wert berechnet.</p>';
+  $$('#prList [data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const i = +el.closest('[data-i]').dataset.i; h.preise[i][el.dataset.k] = el.dataset.k === 'eur' ? el.value.trim().replace(',', '.') : el.value; save();
+  }));
+  $$('#prList [data-del]').forEach(b => b.onclick = () => { h.preise.splice(+b.dataset.del, 1); save(); renderPreise(); });
+}
+
+// ---------- Dateien ----------
+const fileSafe = s => String(s || 'Hieb').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'Hieb';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function deliver(blob, name, mime) {
+  const file = new File([blob], name, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+let libP = null;
+const libsReady = () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable);
+function loadOne(srcs, ok) {
+  return srcs.reduce((p, src) => p.catch(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = () => ok() ? res() : rej(); s.onerror = rej; document.head.appendChild(s);
+  })), Promise.reject());
+}
+function loadLibs() {
+  if (libsReady()) return Promise.resolve();
+  return libP ||= loadOne(['jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'], () => !!window.jspdf)
+    .then(() => loadOne(['jspdf.plugin.autotable.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'], libsReady))
+    .catch(e => { libP = null; throw e; });
+}
+function buildPdf(h) {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 14, st = S.settings, a = auswertung(h), dz = +st.dz || 2, wert = st.xWert && a.mitWert;
+  doc.setFillColor(242, 195, 0); doc.rect(0, 0, W, 5, 'F');
+  doc.setTextColor(21, 21, 21); doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.text('Holzliste', M, 19);
+  doc.setFontSize(10); let y = 28;
+  const zeile = (k, v) => { if (!v) return; doc.setFont('helvetica', 'bold'); doc.text(k, M, y); doc.setFont('helvetica', 'normal'); doc.text(String(v), M + 26, y); y += 5.4; };
+  zeile('Hieb:', h.name); zeile('Datum:', fdate(h.datum)); zeile('Waldort:', h.ort); zeile('Käufer:', h.kaeufer); zeile('Aufgenommen:', st.name);
+  zeile('Messung:', h.mR ? 'Ø mit Rinde gemessen, Rindenabzug nach RVR' : 'Ø ohne Rinde gemessen');
+  const bx = W - M - 64, bh = wert ? 31 : 25;
+  doc.setFillColor(21, 21, 21); doc.roundedRect(bx, 22, 64, bh, 2, 2, 'F');
+  doc.setTextColor(242, 195, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('GESAMT', bx + 5, 28.5);
+  doc.setTextColor(255, 255, 255); doc.setFontSize(18); doc.text(fz(a.fm) + ' Fm', bx + 5, 37);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(`${h.staemme.length} Stämme ${fz(a.fmSt)} Fm${h.polter.length ? ` · Polter ${fz(a.rm)} Rm` : ''}`, bx + 5, 42.5);
+  if (wert) { doc.setTextColor(242, 195, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Wert ' + eur(a.wert), bx + 5, 49); }
+  doc.setTextColor(21, 21, 21);
+  y = Math.max(y + 3, 22 + bh + 6);
+  const head = { fillColor: [21, 21, 21], textColor: [242, 195, 0], fontStyle: 'bold' };
+  const base = { theme: 'grid', styles: { fontSize: 8.6, cellPadding: 1.5, lineColor: [210, 210, 205], lineWidth: 0.15, textColor: [21, 21, 21] }, headStyles: head, footStyles: { fillColor: [240, 240, 236], textColor: [21, 21, 21], fontStyle: 'bold' }, margin: { left: M, right: M } };
+  const Rt = v => ({ content: v, styles: { halign: 'right' } });
+  const titel = t => { if (y > 255) { doc.addPage(); y = 18; } doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, M, y); y += 2.5; };
+  if (st.xZus && a.st.length) {
+    titel('Zusammenfassung nach Holzart und Stärkeklasse');
+    const g = {};
+    a.st.forEach(x => { const k = x.s.art + '|' + x.kl; (g[k] ||= { art: x.s.art, kl: x.kl, n: 0, fm: 0, w: 0, hw: false }); g[k].n++; g[k].fm += x.v; if (x.wert != null) { g[k].w += x.wert; g[k].hw = true; } });
+    const rows = Object.values(g).sort((p, q) => ARTEN.indexOf(ART(p.art)) - ARTEN.indexOf(ART(q.art)) || KLASSEN.indexOf(p.kl) - KLASSEN.indexOf(q.kl));
+    doc.autoTable(Object.assign({}, base, { startY: y,
+      head: [['Holzart', 'Stärkeklasse', 'Stück', 'Festmeter o. R.'].concat(wert ? ['Wert'] : [])],
+      body: rows.map(r => [ART(r.art).n, klName(r.kl), r.n, fz(r.fm, dz)].concat(wert ? [r.hw ? eur(r.w) : '–'] : [])),
+      foot: [['Summe Stämme', '', Rt(a.st.length), Rt(fz(a.fmSt, dz))].concat(wert ? [Rt(eur(a.st.reduce((s, x) => s + (x.wert || 0), 0)))] : [])], showFoot: 'lastPage',
+      columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 4: { halign: 'right' } } }));
+    y = doc.lastAutoTable.finalY + 9;
+  }
+  if (st.xPolter && a.po.length) {
+    titel('Polter / Schichtholz');
+    doc.autoTable(Object.assign({}, base, { startY: y,
+      head: [['Nr.', 'Holzart', 'Länge × Ø Höhe × Tiefe', 'Rinde', 'Raummeter', 'Faktor', 'Festmeter o. R.'].concat(wert ? ['Wert'] : [])],
+      body: a.po.map((x, i) => ['P' + (i + 1), ART(x.p.art).n, `${fz(x.L)} × ${fz(x.h)} × ${fz(x.T)} m`, x.p.rinde === 'oR' ? 'o. R.' : 'm. R.', fz(x.rm), fz(x.f), fz(x.fm)].concat(wert ? [x.wert != null ? eur(x.wert) : '–'] : [])),
+      foot: [['Summe', '', '', '', Rt(fz(a.rm)), '', Rt(fz(a.fmPo))].concat(wert ? [Rt(a.po.some(x => x.wert != null) ? eur(a.po.reduce((s, x) => s + (x.wert || 0), 0)) : '–')] : [])], showFoot: 'lastPage',
+      columnStyles: { 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right', fontStyle: 'bold' }, 7: { halign: 'right' } } }));
+    y = doc.lastAutoTable.finalY + 9;
+  }
+  if (st.xListe && a.st.length) {
+    titel('Stammliste');
+    const hd = ['Nr.', 'Holzart', 'Güte', 'Länge m'].concat(h.mR ? ['Ø gem.', 'Rinde'] : []).concat(['Ø o. R.', 'Klasse', 'Fm o. R.']).concat(wert ? ['€/Fm', 'Wert'] : []).concat(['Notiz']);
+    const fmI = hd.indexOf('Fm o. R.');
+    doc.autoTable(Object.assign({}, base, { startY: y, head: [hd],
+      body: a.st.map((x, i) => [i + 1, ART(x.s.art).n, x.s.g || '', fz(x.L, 2)].concat(h.mR ? [x.dGem + (x.zweite ? '*' : ''), x.ab] : []).concat([x.d, klName(x.kl), fz(x.v, dz)]).concat(wert ? [x.preis != null ? fz(x.preis) : '–', x.wert != null ? eur(x.wert) : '–'] : []).concat([x.s.note || ''])),
+      foot: [[{ content: `${a.st.length} Stämme`, colSpan: fmI }, Rt(fz(a.fmSt, dz))].concat(wert ? ['', Rt(eur(a.st.reduce((s, x) => s + (x.wert || 0), 0)))] : []).concat([''])], showFoot: 'lastPage',
+      columnStyles: Object.fromEntries(hd.map((k, i) => [i, /Länge|Ø|Rinde|Fm|€|Wert|Nr/.test(k) ? { halign: 'right', fontStyle: k === 'Fm o. R.' ? 'bold' : 'normal' } : {}])) }));
+    y = doc.lastAutoTable.finalY + 4;
+    doc.setFontSize(7.5); doc.setTextColor(95, 95, 90);
+    doc.text(`Festmeter = pi/4 × Ø × Ø × Länge (RVR), Ø auf volle cm abgerundet, je Stamm auf ${dz} Stellen gerundet.${h.mR ? ' * = über Kreuz gemessen (Mittelwert).' : ''}`, M, y + 2); y += 8; doc.setTextColor(21, 21, 21);
+  }
+  if (st.xSign) {
+    if (y > 262) { doc.addPage(); y = 30; }
+    y = Math.max(y + 14, 255); doc.setDrawColor(21, 21, 21); doc.setLineWidth(0.3);
+    doc.line(M, y, M + 75, y); doc.line(W - M - 75, y, W - M, y); doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
+    doc.text('Datum, Unterschrift Verkäufer', M, y + 4.5); doc.text('Datum, Unterschrift Käufer', W - M - 75, y + 4.5);
+  }
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(120, 120, 115); doc.text(`${h.name} · erstellt ${fdate(today())}`, M, 290); doc.text(`Seite ${i} von ${n}`, W - M, 290, { align: 'right' }); }
+  return doc.output('blob');
+}
+async function doPdf() {
+  const h = H(); if (!h.staemme.length && !h.polter.length) return toast('Dieser Hieb ist noch leer');
+  toast('PDF wird erstellt …');
+  try { await loadLibs(); } catch (e) { return toast('PDF-Baustein lädt nicht – einmal mit Internet öffnen'); }
+  const blob = buildPdf(h); $('#toast').hidden = true;
+  await deliver(blob, `Holzliste-${fileSafe(h.name)}.pdf`, 'application/pdf');
+}
+function doCsv() {
+  const h = H(), a = auswertung(h), dz = +S.settings.dz || 2, q = v => { v = String(v ?? ''); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = [['Nr', 'Holzart', 'Güte', 'Länge m', 'Ø gemessen cm', 'Rindenabzug cm', 'Ø o.R. cm', 'Stärkeklasse', 'Fm o.R.', '€/Fm', 'Wert €', 'Notiz']];
+  a.st.forEach((x, i) => rows.push([i + 1, ART(x.s.art).n, x.s.g || '', fz(x.L, 2), x.dGem, x.ab, x.d, klName(x.kl), fz(x.v, dz), x.preis != null ? fz(x.preis) : '', x.wert != null ? fz(x.wert) : '', x.s.note || '']));
+  a.po.forEach((x, i) => rows.push(['P' + (i + 1), ART(x.p.art).n, 'Polter', fz(x.L, 2), '', '', '', `${fz(x.rm)} Rm × ${fz(x.f)}`, fz(x.fm), '', x.wert != null ? fz(x.wert) : '', `Höhe Ø ${fz(x.h)} m, Tiefe ${fz(x.T)} m, ${x.p.rinde === 'oR' ? 'o. R.' : 'm. R.'}`]));
+  rows.push(['Summe', '', '', '', '', '', '', '', fz(a.fm, dz), '', a.mitWert ? fz(a.wert) : '', '']);
+  deliver(new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv' }), `Holzliste-${fileSafe(h.name)}.csv`, 'text/csv');
+}
+function doBackup() {
+  S.settings.lastBackup = Date.now(); save();
+  deliver(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), `Holzrechner-Backup-${today()}.json`, 'application/json');
+}
+$('#xFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.hiebe)) throw 0;
+    ask('Backup laden?', `${d.hiebe.length} Hiebe im Backup. Was soll passieren?`, [
+      { label: 'Zu meinen Hieben hinzufügen', cls: 'go', fn: () => { const n = norm(d); const ids = new Set(S.hiebe.map(h => h.id)); n.hiebe.forEach(h => { if (ids.has(h.id)) h.id = uid(); S.hiebe.push(h); }); save(); show('hiebe'); toast('Hiebe hinzugefügt'); } },
+      { label: 'Alles ersetzen', cls: 'danger', fn: () => { S = norm(d); save(); show('hiebe'); toast('Backup geladen'); } },
+      { label: 'Abbrechen' }]);
+  } catch (err) { toast('Das ist keine Holzrechner-Sicherung'); }
+});
+
+// ---------- Klicks ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-art],[data-g],[data-m]'); if (!t) return;
+  if (t.dataset.art !== undefined && t.closest('#aArt')) { aArt = t.dataset.art; $$('#aArt .chip').forEach(c => c.classList.toggle('on', c === t)); vorschau(); return; }
+  if (t.dataset.g !== undefined && t.closest('#aG')) { aG = t.dataset.g; $$('#aG .chip').forEach(c => c.classList.toggle('on', c === t)); return; }
+  if (t.dataset.m && t.closest('#aSeg')) { modus = t.dataset.m; renderAuf(); return; }
+  if (t.dataset.m && t.closest('#rSeg')) { rModus = t.dataset.m; renderRech(); return; }
+  const act = t.dataset.act;
+  if (act === 'tab') show(t.dataset.t);
+  else if (act === 'hOpen') { S.cur = t.dataset.id; save(); renderHiebe(); const h = H(); ask(h.name, `${h.staemme.length} Stämme, ${h.polter.length} Polter`, [{ label: 'Aufnahme öffnen', cls: 'go', fn: () => show('auf') }, { label: 'Hieb-Daten bearbeiten', fn: () => hiebForm(h, false) }, { label: 'Schließen' }]); }
+  else if (act === 'hNeu') hiebForm(neuHieb(), true);
+  else if (act === 'addSt') addStamm();
+  else if (act === 'stEdit') stEdit(t.dataset.id);
+  else if (act === 'addPo') addPolter();
+  else if (act === 'poEdit') poEdit(t.dataset.id);
+  else if (act === 'rsAdd') { const d1 = rs.umf ? num(rs.d1) / Math.PI : num(rs.d1); const s = { id: uid(), art: rs.art, l: rs.l, d1: isFinite(d1) ? String(Math.floor(d1)) : '', d2: rs.umf ? '' : rs.d2, g: '' }; if (!stamm(s, H().mR)) return toast('Werte unvollständig'); H().staemme.push(s); save(); toast(`Stamm in „${H().name}“ übernommen`); }
+  else if (act === 'rpAdd') { if (!polter(rp)) return toast('Werte unvollständig'); H().polter.push(Object.assign({ id: uid() }, rp)); save(); toast(`Polter in „${H().name}“ übernommen`); }
+  else if (act === 'pdf') doPdf();
+  else if (act === 'csv') doCsv();
+  else if (act === 'backup') doBackup();
+  else if (act === 'restore') $('#xFile').click();
+  else if (act === 'prNeu') { H().preise.push({ art: '', g: '', kl: '', eur: '' }); save(); renderPreise(); }
+});
+$('#hName').addEventListener('click', () => hiebForm(H(), false));
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+show('auf');
+</script>
+</body>
+</html>
