@@ -14,6 +14,8 @@ Rechnet nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR).
 
 <img src="docs/vorschau.png" alt="Aufnahme, Stamm-Rechner, stehender Baum und Kubiktabelle" width="100%">
 
+<sub>🇩🇪 Deutsch · <a href="README.en.md">🇬🇧 English</a></sub>
+
 </div>
 
 > [!NOTE]
@@ -91,6 +93,10 @@ Nach der Installation funktioniert die App auch **ohne Internet**. Updates komme
 
 - Alle Hiebe bleiben **nur auf deinem Gerät** – kein Server, kein Konto, keine Weitergabe.
 - Wer das App-Symbol löscht, löscht auch die Daten. Deshalb ab und zu unter **Export → Backup speichern** sichern. Mit „Backup laden“ ist alles wieder da, auch auf einem neuen Gerät.
+
+## Lizenz
+
+© 2026 Gwoelgi – **Alle Rechte vorbehalten.** Die Nutzung über die Webadresse ist kostenlos. Das Kopieren, Verändern, Weiterverbreiten oder Veröffentlichen des Codes unter eigenem Namen ist ohne Erlaubnis nicht gestattet. Einzelheiten in der Datei [LICENSE](LICENSE).
 
 ## Unterstützen
 
