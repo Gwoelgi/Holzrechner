@@ -29,12 +29,18 @@ Rechnet nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR).
 | 📏 **Festmeter nach RVR** | π/4 × Ø² × Länge, Durchmesser auf volle cm abgerundet, Festmeter je Stamm auf 2 Stellen gerundet. |
 | 🌳 **Rindenabzug** | Gemessen mit Rinde? Der Abzug kommt automatisch aus der RVR-Tabelle für Fichte, Tanne, Kiefer, Lärche, Douglasie, Buche, Eiche und Esche. |
 | 🏷️ **Stärkeklassen & Güte** | D0 bis D8 (wahlweise als L1a, L2b … wie früher) und Güte A–D für jeden Stamm. |
+| 📷 **Polter per Foto** | Stirnseite der Polter fotografieren, Zollstock oder Polterbreite als Maßstab antippen, Stammlänge eingeben – die App erkennt die Stämme selbst. Jeden Kreis kannst du verschieben, vergrößern, löschen oder neu setzen. Ergebnis: Festmeter je Stamm (RVR), Raummeter mit Festgehalt, Stärkeklassen und Wert, das Foto mit nummerierten Stämmen im PDF. |
 | 🪓 **Polter / Ster** | Länge × durchschnittliche Höhe × Scheitlänge = Raummeter, umgerechnet in Festmeter mit den RVR-Faktoren oder einem eigenen Faktor. |
 | 🌲 **Stehender Baum** | Brusthöhendurchmesser (oder Umfang mit dem Maßband) und Höhe → geschätzte Vorratsfestmeter nach der erweiterten Formel von Denzin. |
 | 📖 **Kubiktabelle** | Die Tabelle wie im Buch: Festmeter nach Durchmesser und Länge, frei einstellbar, mit Nachschlagen. |
 | 💶 **Preise & Wert** | € je Festmeter nach Holzart, Güte und Stärkeklasse – der Wert jedes Stammes und des ganzen Hiebs wird ausgerechnet. |
 | 📄 **Holzliste als PDF** | Zusammenfassung nach Holzart und Stärkeklasse, Polter, Stammliste und Unterschriftsfelder. Dazu CSV für Excel. |
 | 🗂️ **Hiebe** | Beliebig viele Aufnahmen getrennt speichern, kopieren und sichern. |
+
+<div align="center">
+<img src="docs/foto-polter.png" width="100%" alt="Polter per Foto: Maßstab, Stämme erkennen, Ergebnis"><br>
+<sub>Polter per Foto: Maßstab setzen → Stämme erkennen und nachbessern → Ergebnis</sub>
+</div>
 
 <div align="center">
 <img src="docs/pdf-holzliste.png" width="520" alt="Holzliste als PDF"><br>
@@ -87,11 +93,13 @@ Nach der Installation funktioniert die App auch **ohne Internet**. Updates komme
 - **Rindenabzug** nach RVR Anlage VII (doppelte Rindenstärke nach Durchmesser mit Rinde). Für Birke, Erle und sonstiges Laubholz gibt es dort keine Werte – hier wird wie bei Buche gerechnet.
 - **Stärkeklassen** nach Mittendurchmesser ohne Rinde: D0 bis 9 cm, D1a 10–14, D1b 15–19, D2a 20–24, D2b 25–29, D3a 30–34, D3b 35–39, D4 40–49, D5 50–59, D6 60–69, D7 70–79, D8 ab 80 cm.
 - **Raummeter → Festmeter** (RVR): mit Rinde 0,70 / 0,65 / 0,60, ohne Rinde 0,80 / 0,75 / 0,70 bei 1 / 2 / 3 m Scheitlänge. Das sind Mittelwerte – ein eigener Faktor kann eingetragen werden.
+- **Polter per Foto**: Jeder erkannte Kreis zählt als Stamm mit dem Ø der Stirnseite (auf volle cm abgerundet) und der eingegebenen Länge, Festmeter wie oben nach RVR. Raummeter = Fläche um alle Stämme × Länge, daraus der Festgehalt. Achtung: Auf der Stirnseite wird am Stammende gemessen, nicht in der Mitte – das Ergebnis ist eine gute Schätzung, kein Werksmaß. Für gute Ergebnisse gerade von vorne fotografieren und den Zollstock nah an die Stirnfläche legen.
 - **Stehender Baum** nach Denzin: BHD² ÷ 1000 Vorratsfestmeter, je Meter Abweichung von der Normalhöhe der Baumart ± 3–5 %. Das ist eine Schätzung, kein Verkaufsmaß.
 
 ## Deine Daten
 
 - Alle Hiebe bleiben **nur auf deinem Gerät** – kein Server, kein Konto, keine Weitergabe.
+- **Fotos** der Foto-Polter werden ebenfalls nur auf dem Gerät gespeichert und sind im Backup enthalten.
 - **Am PC oder Mac** werden die Daten genauso dauerhaft gespeichert – im jeweiligen Browser auf diesem Computer. Chrome, Edge und Safari haben jeweils eigene Daten. Beim Löschen der Browserdaten („Cookies und Websitedaten“) sind sie weg, im privaten Fenster wird nichts gespeichert. Zwischen Handy und PC überträgst du alles mit „Backup speichern“ und „Backup laden“.
 - Wer das App-Symbol löscht, löscht auch die Daten. Deshalb ab und zu unter **Export → Backup speichern** sichern. Mit „Backup laden“ ist alles wieder da, auch auf einem neuen Gerät.
 

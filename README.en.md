@@ -31,12 +31,18 @@ Calculates per the German framework agreement for round-timber trade (RVR). No a
 | 📏 **Solid m³ per RVR** | π/4 × Ø² × length, diameter rounded down to full cm, solid m³ rounded to 2 decimals per log. |
 | 🌳 **Bark deduction** | Measured over bark? The deduction comes automatically from the RVR table for spruce, fir, pine, larch, Douglas fir, beech, oak and ash. |
 | 🏷️ **Size classes & grade** | D0 to D8 (optionally as L1a, L2b … older style) and grade A–D for every log. |
+| 📷 **Pile by photo** | Photograph the end face of a pile, tap a folding rule or the pile width for scale, enter the log length – the app detects the logs on its own. You can move, enlarge, delete or add any circle. Result: solid m³ per log (RVR), stacked m³ with solid content, size classes and value, and the photo with numbered logs in the PDF. |
 | 🪓 **Piles / stacked** | Length × average height × billet length = stacked m³, converted to solid m³ with the RVR factors or your own factor. |
 | 🌲 **Standing tree** | Breast-height diameter (or girth with a tape) and height → estimated standing solid m³ by the extended Denzin formula. |
 | 📖 **Volume table** | The table like in the book: solid m³ by diameter and length, freely adjustable, with look-up. |
 | 💶 **Prices & value** | € per solid m³ by species, grade and size class — the value of each log and of the whole harvest is calculated. |
 | 📄 **Timber list as PDF** | Summary by species and size class, piles, log list and signature fields. Plus CSV for Excel. |
 | 🗂️ **Harvests** | Keep any number of tallies separate, copy and back them up. |
+
+<div align="center">
+<img src="docs/foto-polter-en.png" width="100%" alt="Pile by photo: scale, detect logs, result"><br>
+<sub>Pile by photo: set the scale → detect and correct the logs → result</sub>
+</div>
 
 <div align="center">
 <img src="docs/pdf-holzliste.png" width="520" alt="Timber list as PDF"><br>
@@ -87,11 +93,13 @@ After installing, the app also works **offline**. Updates arrive automatically: 
 - **Bark deduction** per RVR annex VII (double bark thickness by over-bark diameter). Birch, alder and other broadleaf have no values there — beech is used instead.
 - **Size classes** by mid-diameter under bark: D0 up to 9 cm, D1a 10–14, D1b 15–19, D2a 20–24, D2b 25–29, D3a 30–34, D3b 35–39, D4 40–49, D5 50–59, D6 60–69, D7 70–79, D8 from 80 cm.
 - **Stacked → solid m³** (RVR): over bark 0.70 / 0.65 / 0.60, under bark 0.80 / 0.75 / 0.70 for 1 / 2 / 3 m billet length. These are averages — you can enter your own factor.
+- **Pile by photo**: every detected circle counts as a log with the end-face Ø (rounded down to full cm) and the length you enter; solid m³ per RVR as above. Stacked m³ = area around all logs × length, giving the solid content. Note: the end face shows the diameter at the log end, not mid-length — the result is a good estimate, not a mill measurement. For best results, shoot straight on and hold the folding rule close to the end face.
 - **Standing tree** by Denzin: DBH² ÷ 1000 standing solid m³, ± 3–5 % per metre of deviation from the species' normal height. This is an estimate, not a sale measure.
 
 ## Your data
 
 - All harvests stay **on your device only** — no server, no account, nothing shared.
+- **Photos** of photo piles are also stored only on the device and are included in the backup.
 - **On a PC or Mac** the data is stored permanently too — in that browser on that computer. Chrome, Edge and Safari each keep their own data. Clearing the browser data ("cookies and site data") deletes it, and a private window stores nothing. Move everything between phone and PC with "Save backup" and "Load backup".
 - Deleting the app icon also deletes the data. So save a backup now and then under **Export → Save backup**. "Load backup" brings everything back, on a new device too.
 
