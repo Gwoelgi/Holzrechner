@@ -9,8 +9,8 @@
 Tally logs, measure stacks, estimate standing trees and hand over the finished timber list as a PDF.
 Calculates per the German framework agreement for round-timber trade (RVR). No account, no server. Runs on iPhone, iPad, Android, Mac and Windows — offline in the forest too.
 
-[![Open](https://img.shields.io/badge/%E2%96%B6%20Open-Web%20app-F2C300?style=for-the-badge&labelColor=151515)](https://gwoelgi.github.io/Holzrechner/)
-[![Donate](https://img.shields.io/badge/%E2%98%95%20Support-Donate-151515?style=for-the-badge&labelColor=F2C300)](https://donate.stripe.com/9B614nbxHfRagz05IQgYU05)
+[![Open](https://img.shields.io/badge/%E2%96%B6%20Open-Web%20app-C8102E?style=for-the-badge&labelColor=262A2E)](https://gwoelgi.github.io/Holzrechner/)
+[![Donate](https://img.shields.io/badge/%E2%98%95%20Support-Donate-262A2E?style=for-the-badge&labelColor=3E5C76)](https://donate.stripe.com/9B614nbxHfRagz05IQgYU05)
 
 <img src="docs/vorschau.png" alt="Tally, log calculator, standing tree and volume table" width="100%">
 
@@ -111,6 +111,6 @@ After installing, the app also works **offline**. Updates arrive automatically: 
 
 The Holzrechner is free. If it helps you, I'd be glad of a ⭐ here on GitHub or a small donation:
 
-<a href="https://donate.stripe.com/9B614nbxHfRagz05IQgYU05"><img src="https://img.shields.io/badge/%E2%98%95%20Donate-any%20amount-F2C300?style=for-the-badge&labelColor=151515" alt="Donate"></a>
+<a href="https://donate.stripe.com/9B614nbxHfRagz05IQgYU05"><img src="https://img.shields.io/badge/%E2%98%95%20Donate-any%20amount-C8102E?style=for-the-badge&labelColor=262A2E" alt="Donate"></a>
 
-Also by me: **[Dachrechner](https://github.com/Gwoelgi/Dachrechner-)** — framing/cutting layout for carpenters · **[Zeiterfassung](https://github.com/Gwoelgi/Zeiterfassung)** — time clock with a PDF timesheet.
+Also by me: **[Dachrechner](https://github.com/Gwoelgi/Dachrechner-)** — framing/cutting layout for carpenters · **[Zeiterfassung](https://github.com/Gwoelgi/Zeiterfassung)** — time clock with a PDF timesheet. · **[Zimmerer-Rechner](https://github.com/Gwoelgi/Zimmerer-Rechner)** — angles, 3-4-5, roof, stairs and spacing for carpenters
