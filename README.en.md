@@ -7,7 +7,7 @@
 **Solid and stacked cubic metres and a volume table for round timber — timber tallying on your phone.**
 
 Tally logs, measure stacks, estimate standing trees and hand over the finished timber list as a PDF.
-Calculates per the German framework agreement for round-timber trade (RVR). No account, no server, works offline in the forest too.
+Calculates per the German framework agreement for round-timber trade (RVR). No account, no server. Runs on iPhone, iPad, Android, Mac and Windows — offline in the forest too.
 
 [![Open](https://img.shields.io/badge/%E2%96%B6%20Open-Web%20app-F2C300?style=for-the-badge&labelColor=151515)](https://gwoelgi.github.io/Holzrechner/)
 [![Donate](https://img.shields.io/badge/%E2%98%95%20Support-Donate-151515?style=for-the-badge&labelColor=F2C300)](https://donate.stripe.com/9B614nbxHfRagz05IQgYU05)
@@ -92,6 +92,7 @@ After installing, the app also works **offline**. Updates arrive automatically: 
 ## Your data
 
 - All harvests stay **on your device only** — no server, no account, nothing shared.
+- **On a PC or Mac** the data is stored permanently too — in that browser on that computer. Chrome, Edge and Safari each keep their own data. Clearing the browser data ("cookies and site data") deletes it, and a private window stores nothing. Move everything between phone and PC with "Save backup" and "Load backup".
 - Deleting the app icon also deletes the data. So save a backup now and then under **Export → Save backup**. "Load backup" brings everything back, on a new device too.
 
 ## License

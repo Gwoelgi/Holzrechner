@@ -7,7 +7,7 @@
 **Festmeter, Raummeter und Kubiktabelle für Rundholz – die Holzaufnahme direkt am Handy.**
 
 Stämme aufnehmen, Polter messen, stehende Bäume schätzen und die fertige Holzliste als PDF weitergeben.
-Rechnet nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR). Ohne Konto, ohne Server, funktioniert auch offline im Wald.
+Rechnet nach der Rahmenvereinbarung für den Rohholzhandel in Deutschland (RVR). Ohne Konto, ohne Server. Läuft auf iPhone, iPad, Android, Mac und Windows – auch offline im Wald.
 
 [![Jetzt starten](https://img.shields.io/badge/%E2%96%B6%20Jetzt%20starten-Web--App%20%C3%B6ffnen-F2C300?style=for-the-badge&labelColor=151515)](https://gwoelgi.github.io/Holzrechner/)
 [![Spenden](https://img.shields.io/badge/%E2%98%95%20Unterst%C3%BCtzen-Spenden-151515?style=for-the-badge&labelColor=F2C300)](https://donate.stripe.com/9B614nbxHfRagz05IQgYU05)
@@ -92,6 +92,7 @@ Nach der Installation funktioniert die App auch **ohne Internet**. Updates komme
 ## Deine Daten
 
 - Alle Hiebe bleiben **nur auf deinem Gerät** – kein Server, kein Konto, keine Weitergabe.
+- **Am PC oder Mac** werden die Daten genauso dauerhaft gespeichert – im jeweiligen Browser auf diesem Computer. Chrome, Edge und Safari haben jeweils eigene Daten. Beim Löschen der Browserdaten („Cookies und Websitedaten“) sind sie weg, im privaten Fenster wird nichts gespeichert. Zwischen Handy und PC überträgst du alles mit „Backup speichern“ und „Backup laden“.
 - Wer das App-Symbol löscht, löscht auch die Daten. Deshalb ab und zu unter **Export → Backup speichern** sichern. Mit „Backup laden“ ist alles wieder da, auch auf einem neuen Gerät.
 
 ## Lizenz
